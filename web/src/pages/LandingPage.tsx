@@ -1,145 +1,24 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Hero from "../components/Hero";
 import TopFoodCarousel from "../components/TopFoodCarousel";
 import TopFoodDisplay from "../components/TopFoodDisplay";
 import About from "../components/About";
-import StatCard from "../components/StatCard";
-import TestimonialCard from "../components/TestimonialCard";
 import { TOP_RECIPES } from "../data/mockRecipes";
 
 const CAROUSEL_HEIGHT = 500;
-
-// What each stat counts up to once it scrolls into view
-const STAT_TARGETS = [100, 50, 150];
 
 // Footer links sit on the dark --primary background, so hover lightens + underlines
 const footerLinkClass =
   "text-gray-200 hover:text-white hover:underline transition-colors duration-200";
 
-const stats = [
-  { label: "Recipes Shared", color: "var(--primary)", delay: "0s" },
-  {
-    label: "Active Food Enthusiasts",
-    color: "var(--secondary)",
-    delay: "0.1s",
-  },
-  { label: "Ratings Given", color: "var(--primary)", delay: "0.2s" },
-];
-
-const testimonials = [
-  {
-    initial: "A",
-    name: "Ayesha Khan",
-    role: "Home Chef",
-    quote:
-      "Finally found a platform where I can share my grandmother's Nihari recipe! The community feedback has been incredible.",
-    delay: "0s",
-  },
-  {
-    initial: "Z",
-    name: "Zain Ahmed",
-    role: "Food Enthusiast",
-    quote:
-      "I've tried over 50 recipes from Karahi Hub. Every single dish turned out authentic and delicious!",
-    delay: "0.1s",
-  },
-];
-
 export default function LandingPage() {
   const [windowWidth, setWindowWidth] = useState<number>(window.innerWidth);
-  const [visibleStats, setVisibleStats] = useState<boolean[]>([
-    false,
-    false,
-    false,
-  ]);
-  const [visibleTestimonials, setVisibleTestimonials] = useState<boolean[]>([
-    false,
-    false,
-  ]);
-  const [statCounts, setStatCounts] = useState<number[]>([0, 0, 0]);
-  const statsRefs = useRef<(HTMLDivElement | null)[]>([null, null, null]);
-  const testimonialRefs = useRef<(HTMLDivElement | null)[]>([null, null]);
-
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
-
-    const statsObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const index = statsRefs.current.indexOf(
-            entry.target as HTMLDivElement,
-          );
-          if (index !== -1 && entry.isIntersecting) {
-            setVisibleStats((prev) => {
-              const newVisible = [...prev];
-              newVisible[index] = true;
-              return newVisible;
-            });
-            statsObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1 },
-    );
-
-    const testimonialObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const index = testimonialRefs.current.indexOf(
-            entry.target as HTMLDivElement,
-          );
-          if (index !== -1 && entry.isIntersecting) {
-            setVisibleTestimonials((prev) => {
-              const newVisible = [...prev];
-              newVisible[index] = true;
-              return newVisible;
-            });
-            testimonialObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1 },
-    );
-
-    statsRefs.current.forEach((ref) => {
-      if (ref) statsObserver.observe(ref);
-    });
-
-    testimonialRefs.current.forEach((ref) => {
-      if (ref) testimonialObserver.observe(ref);
-    });
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-      statsObserver.disconnect();
-      testimonialObserver.disconnect();
-    };
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
-
-  // Count each visible stat up to its target in ~20 steps.
-  // Once a count reaches its target the update returns the same array, so nothing re-renders.
-  useEffect(() => {
-    const intervals: ReturnType<typeof setInterval>[] = [];
-    visibleStats.forEach((isVisible, index) => {
-      if (!isVisible) return;
-      const interval = setInterval(() => {
-        setStatCounts((prev) => {
-          if (prev[index] >= STAT_TARGETS[index]) return prev;
-          const newCounts = [...prev];
-          const increment = Math.ceil(STAT_TARGETS[index] / 20);
-          newCounts[index] = Math.min(
-            prev[index] + increment,
-            STAT_TARGETS[index],
-          );
-          return newCounts;
-        });
-      }, 60);
-      intervals.push(interval);
-    });
-    return () => intervals.forEach(clearInterval);
-  }, [visibleStats]);
 
   return (
     <div id="top" className="bg-[#F5F0E9]">
@@ -165,64 +44,35 @@ export default function LandingPage() {
         <TopFoodDisplay recipes={TOP_RECIPES} />
       )}
 
-      {/* Community Stats Section */}
-      <div className="w-full px-[20px] md:px-[60px] lg:px-[120px] py-[80px] md:py-[120px]">
-        <div className="max-w-[1200px] mx-auto">
-          <h2 className="fred-bold text-[36px] md:text-[48px] lg:text-[56px] text-center text-[var(--primary)] mb-[20px]">
-            Join Our Thriving{" "}
-            <span className="text-[var(--secondary)]">Community</span>
-          </h2>
-          <p className="fred-light text-[18px] md:text-[20px] text-center text-gray-600 mb-[60px] max-w-[700px] mx-auto">
-            Thousands of home cooks sharing authentic Pakistani recipes every
-            day
-          </p>
-
-          {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-[20px] md:gap-[30px] mb-[60px]">
-            {stats.map((stat, i) => (
-              <StatCard
-                key={stat.label}
-                ref={(el) => {
-                  statsRefs.current[i] = el;
-                }}
-                count={statCounts[i]}
-                label={stat.label}
-                color={stat.color}
-                visible={visibleStats[i]}
-                delay={stat.delay}
-              />
-            ))}
+      {/* Closing call to action: one honest ask, no made-up numbers or testimonials */}
+      <section className="w-full px-[20px] md:px-[60px] lg:px-[120px] py-[96px] md:py-[128px] mt-[80px] md:mt-[120px] bg-[var(--secondary)]">
+        <div className="max-w-[1200px] mx-auto flex flex-col lg:flex-row lg:items-end lg:justify-between gap-[40px]">
+          <div className="max-w-[720px]">
+            <h2 className="fred-bold text-[36px] md:text-[48px] lg:text-[64px] leading-[1.1] text-[#f5f0e9]">
+              Somebody in your family makes it best.
+            </h2>
+            <p className="fred-light text-[18px] md:text-[20px] leading-[1.6] text-[#cfe0d4] mt-[24px] max-w-[46ch]">
+              Write it down before it only lives in someone&apos;s memory. Add
+              the quantities, the steps and a photo, and it&apos;s here for
+              whoever cooks it next.
+            </p>
           </div>
-
-          {/* Testimonials */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-[30px]">
-            {testimonials.map((t, i) => (
-              <TestimonialCard
-                key={t.name}
-                ref={(el) => {
-                  testimonialRefs.current[i] = el;
-                }}
-                initial={t.initial}
-                name={t.name}
-                role={t.role}
-                quote={t.quote}
-                visible={visibleTestimonials[i]}
-                delay={t.delay}
-              />
-            ))}
-          </div>
-
-          {/* CTA Button */}
-          <div className="flex justify-center mt-[50px]">
+          <div className="flex flex-col sm:flex-row lg:flex-col items-start gap-[16px] shrink-0">
             <Link
               to="/auth"
-              className="bg-[var(--primary)] text-[var(--surface)] px-[32px] py-[14px] rounded-[12px] fred-bold text-[18px] hover:bg-[var(--secondary)] hover:text-[var(--on-secondary)] transition-all duration-300 hover:scale-105 shadow-lg"
+              className="bg-[#f5f0e9] text-[var(--secondary)] px-[32px] py-[16px] rounded-[12px] fred-bold text-[18px] hover:bg-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f5f0e9]"
             >
-              Join the Community →
+              Share a family recipe
             </Link>
+            <a
+              href="#top-recipes"
+              className="fred-med text-[16px] text-[#f5f0e9] underline underline-offset-4 decoration-[#f5f0e9]/40 hover:decoration-[#f5f0e9] transition-colors duration-150 py-[8px]"
+            >
+              or look at the top recipes first
+            </a>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Footer */}
       <footer className="bg-[var(--primary)] text-[var(--surface)] py-[40px] px-[20px] md:px-[60px]">
@@ -274,7 +124,7 @@ export default function LandingPage() {
                 Connect With Us
               </h4>
               <p className="fred-light text-[14px] text-gray-200 mb-[15px]">
-                Join our community and share your love for Pakistani cuisine.
+                Got a dish your family is known for? Put it on Karahi Hub.
               </p>
               <Link to="/auth" className={footerLinkClass}>
                 Create a free account →
