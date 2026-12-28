@@ -1,6 +1,7 @@
 package com.umerqureshicodes.backend.auth;
 
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -17,9 +18,18 @@ public class AuthController {
     private static final Duration REFRESH_COOKIE_MAX_AGE = Duration.ofDays(7);
 
     private final AuthService authService;
+    // Cookie flags come from config so prod can differ from local dev:
+    // prod (HTTPS, frontend on another site like *.vercel.app) needs Secure=true + SameSite=None,
+    // local dev (plain http://localhost) needs Secure=false + SameSite=Lax.
+    private final boolean cookieSecure;
+    private final String cookieSameSite;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService,
+                          @Value("${app.cookie.secure}") boolean cookieSecure,
+                          @Value("${app.cookie.same-site}") String cookieSameSite) {
         this.authService = authService;
+        this.cookieSecure = cookieSecure;
+        this.cookieSameSite = cookieSameSite;
     }
 
     // POST /api/auth/register
@@ -85,14 +95,13 @@ public class AuthController {
     // so the two always match — a browser only deletes a cookie when the name and path match.
     // - HttpOnly: JavaScript cannot access it (XSS protection)
     // - Path=/api/auth: only sent to auth endpoints, not every request
-    // - SameSite=Lax: what browsers already assume by default, now stated explicitly
-    // - Secure=false: set to true in production (requires HTTPS)
+    // - Secure / SameSite: from app.cookie.* (see constructor)
     private ResponseCookie refreshCookie(String value, Duration maxAge) {
         return ResponseCookie.from(REFRESH_COOKIE, value)
                 .httpOnly(true)
-                .secure(false)
+                .secure(cookieSecure)
                 .path("/api/auth")
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .maxAge(maxAge)
                 .build();
     }

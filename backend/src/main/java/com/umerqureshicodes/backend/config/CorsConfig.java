@@ -1,5 +1,6 @@
 package com.umerqureshicodes.backend.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -14,7 +15,13 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class CorsConfig {
 
+    // The one browser origin allowed to call the API, e.g. https://karahi-hub.vercel.app
+    // Set FRONTEND_URL on the host; defaults to the Vite dev server locally.
+    private final String frontendUrl;
 
+    public CorsConfig(@Value("${app.frontend-url}") String frontendUrl) {
+        this.frontendUrl = frontendUrl;
+    }
 
     @Bean
     public WebMvcConfigurer corsConfigurer() {
@@ -25,7 +32,7 @@ public class CorsConfig {
                 // CORS spec forbids allowedOrigins("*") when credentials are enabled,
                 // so we specify the frontend origin explicitly.
                 registry.addMapping("/**")
-                        .allowedOrigins("http://localhost:5173")
+                        .allowedOrigins(frontendUrl)
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*")
                         .allowCredentials(true);
