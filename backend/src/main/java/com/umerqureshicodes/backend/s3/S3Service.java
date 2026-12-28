@@ -12,6 +12,8 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.time.Duration;
 import java.util.UUID;
 
@@ -29,24 +31,42 @@ public class S3Service {
         this.s3Presigner = s3Presigner;
     }
 
-    // Uploads a file to S3 under "recipes/{uuid}-{originalFilename}"
-    // Returns the S3 key — store this in RecipeImage so you can generate URLs or delete later
+    // Uploads an image to S3 under "recipes/{uuid}.{ext}" and returns the S3 key
+    // (store it in RecipeImage so you can generate URLs or delete later).
+    // The type is detected from the file's bytes, never trusted from the client's
+    // Content-Type or filename, so an HTML/script file can't be stored as an "image".
     public String uploadFile(MultipartFile file) {
-        String key = "recipes/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
+        ImageType type = requireImage(file);
+        String key = "recipes/" + UUID.randomUUID() + "." + type.extension;
 
         PutObjectRequest putRequest = PutObjectRequest.builder()
                 .bucket(bucketName)
                 .key(key)
-                .contentType(file.getContentType())
+                .contentType(type.contentType)
                 .build();
 
-        try {
-            s3Client.putObject(putRequest, RequestBody.fromBytes(file.getBytes()));
+        // Stream to S3 instead of file.getBytes(), so big uploads don't sit in the JVM heap
+        try (InputStream in = file.getInputStream()) {
+            s3Client.putObject(putRequest, RequestBody.fromInputStream(in, file.getSize()));
         } catch (IOException e) {
-            throw new RuntimeException("Failed to upload file to S3", e);
+            throw new UncheckedIOException("Failed to upload file to S3", e);
         }
 
         return key;
+    }
+
+    // Throws IllegalArgumentException (-> 400) unless the file is a JPEG, PNG or WebP.
+    // Call this on every file BEFORE uploading any, so a bad 3rd file doesn't leave 2 orphans in S3.
+    public ImageType requireImage(MultipartFile file) {
+        byte[] head = new byte[12];
+        int read;
+        try (InputStream in = file.getInputStream()) {
+            read = in.readNBytes(head, 0, head.length);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read uploaded file", e);
+        }
+        return ImageType.detect(head, read)
+                .orElseThrow(() -> new IllegalArgumentException("Only JPEG, PNG or WebP images are allowed"));
     }
 
     // Deletes a file from S3 by its key — call this when a recipe or image is removed
