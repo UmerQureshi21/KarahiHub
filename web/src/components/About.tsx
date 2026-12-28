@@ -44,12 +44,11 @@ export default function About() {
             Why Karahi Hub
           </p>
           <h2 className="fred-bold text-[36px] md:text-[48px] lg:text-[56px] leading-[1.1] text-[var(--primary)]">
-            Recipes from home kitchens, not food blogs.
+            Recipes straight from Pakistani home kitchens.
           </h2>
           <p className="fred-light text-[18px] md:text-[20px] leading-[1.6] text-[#4b4b47] mt-[24px] max-w-[34ch]">
-            Pakistani home cooks writing down the dishes they grew up with: real
-            quantities, honest cooking times, and no life story before the
-            ingredients.
+            Home cooks share the dishes they grew up eating, with exact
+            quantities, honest cooking times and every step spelled out.
           </p>
         </div>
 

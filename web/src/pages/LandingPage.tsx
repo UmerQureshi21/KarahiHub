@@ -45,13 +45,13 @@ export default function LandingPage() {
       )}
 
       {/* Closing call to action: one honest ask, no made-up numbers or testimonials */}
-      <section className="w-full px-[20px] md:px-[60px] lg:px-[120px] py-[96px] md:py-[128px] mt-[80px] md:mt-[120px] bg-[var(--secondary)]">
+      <section className="w-full px-[20px] md:px-[60px] lg:px-[120px] py-[96px] md:py-[128px] mt-[40px] md:mt-[60px]">
         <div className="max-w-[1200px] mx-auto flex flex-col lg:flex-row lg:items-end lg:justify-between gap-[40px]">
           <div className="max-w-[720px]">
-            <h2 className="fred-bold text-[36px] md:text-[48px] lg:text-[64px] leading-[1.1] text-[#f5f0e9]">
+            <h2 className="fred-bold text-[36px] md:text-[48px] lg:text-[64px] leading-[1.1] text-[var(--primary)]">
               Somebody in your family makes it best.
             </h2>
-            <p className="fred-light text-[18px] md:text-[20px] leading-[1.6] text-[#cfe0d4] mt-[24px] max-w-[46ch]">
+            <p className="fred-light text-[18px] md:text-[20px] leading-[1.6] text-[#4b4b47] mt-[24px] max-w-[46ch]">
               Write it down before it only lives in someone&apos;s memory. Add
               the quantities, the steps and a photo, and it&apos;s here for
               whoever cooks it next.
@@ -60,13 +60,13 @@ export default function LandingPage() {
           <div className="flex flex-col sm:flex-row lg:flex-col items-start gap-[16px] shrink-0">
             <Link
               to="/auth"
-              className="bg-[#f5f0e9] text-[var(--secondary)] px-[32px] py-[16px] rounded-[12px] fred-bold text-[18px] hover:bg-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f5f0e9]"
+              className="bg-[var(--secondary)] text-white px-[32px] py-[16px] rounded-[12px] fred-bold text-[18px] hover:bg-[var(--primary)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--secondary)]"
             >
               Share a family recipe
             </Link>
             <a
               href="#top-recipes"
-              className="fred-med text-[16px] text-[#f5f0e9] underline underline-offset-4 decoration-[#f5f0e9]/40 hover:decoration-[#f5f0e9] transition-colors duration-150 py-[8px]"
+              className="fred-med text-[16px] text-[var(--secondary)] underline underline-offset-4 decoration-[var(--secondary)]/40 hover:decoration-[var(--secondary)] transition-colors duration-150 py-[8px]"
             >
               or look at the top recipes first
             </a>
