@@ -18,6 +18,8 @@ public class RecipeService {
 
     // Caps storage cost per recipe (each file is also capped at 5MB in application.properties)
     static final int MAX_IMAGES_PER_RECIPE = 5;
+    // Largest page the search endpoint will return
+    static final int MAX_PAGE_SIZE = 50;
 
     private final RecipeRepository recipeRepository;
     private final AppUserRepository appUserRepository;
@@ -151,7 +153,8 @@ return recipeRepository.isSelectedInFavs(recipeId, email);
                 request.minCook(), request.maxCook(),
                 request.minRating(), request.maxRating(),
                 request.minServings(), request.maxServings(),
-                PageRequest.of(request.page(), request.size(), sort)
+                // page/size come from the client: clamp them so nobody can ask for 1,000,000 rows
+                PageRequest.of(Math.max(0, request.page()), Math.clamp(request.size(), 1, MAX_PAGE_SIZE), sort)
         ).map(this::convertToDto);
     }
 
