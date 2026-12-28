@@ -1,3 +1,5 @@
+import { IconCookingPot } from "../icons";
+
 // Example questions that show what the assistant is good at (things Search's filters can't do)
 const EXAMPLE_QUESTIONS = [
   "What can I make with chicken and spinach in under 45 minutes?",
@@ -15,8 +17,9 @@ type ChatEmptyStateProps = {
 export default function ChatEmptyState({ onPickExample }: ChatEmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
-      <span className="text-[44px] mb-3" aria-hidden="true">
-        🍲
+      {/* Brand-green pot in a soft tinted circle, matching the app's line icons */}
+      <span className="w-[64px] h-[64px] mb-4 rounded-full bg-[var(--secondary)]/10 flex items-center justify-center">
+        <IconCookingPot className="w-[30px] h-[30px] text-[var(--secondary)]" />
       </span>
       <h2 className="fred-bold text-[20px] text-[var(--primary)] mb-2">What are you in the mood for?</h2>
       <p className="fred-light text-[15px] text-[var(--muted)] max-w-[420px] mb-6">
