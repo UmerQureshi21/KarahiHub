@@ -39,9 +39,7 @@ public class RatingService {
         if (prevRating.isPresent()) {
             throw new GeneralException("Rating already exists");
         }
-        if (ratingRequest.score() < 1 || ratingRequest.score() > 5) {
-            throw new IllegalArgumentException("Rating score must be between 1 and 5");
-        }
+        requireValidScore(ratingRequest.score());
 
         Rating rating = new Rating();
         rating.setAuthor(author);
@@ -66,10 +64,18 @@ public class RatingService {
 
     @Transactional // don't need to return optional, updating a recipe means its always there
     public RatingResponse updateRating(RatingRequest ratingRequest, String authorEmail) {
+        requireValidScore(ratingRequest.score());
         Rating rating = ratingRepository.findById(new RatingId(authorEmail, ratingRequest.recipeId())).orElseThrow();
         Recipe recipe = recipeRepository.findById(ratingRequest.recipeId()).orElseThrow();
         rating.setScore(ratingRequest.score());
         recipe.setRating(ratingRepository.getAverageScore(ratingRequest.recipeId()));
         return rating.toResponse();
+    }
+
+    // Both create and update must reject scores outside 1-5, or one request could skew a recipe's average
+    private static void requireValidScore(int score) {
+        if (score < 1 || score > 5) {
+            throw new IllegalArgumentException("Rating score must be between 1 and 5");
+        }
     }
 }
