@@ -55,6 +55,7 @@ public class SecurityConfig {
 
                 // Route permissions
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/health").permitAll()            // Railway health check
                         .requestMatchers("/api/auth/**").permitAll()     // login/register/refresh — must be open
                         //.requestMatchers("/api/recipes/**").permitAll()  // keep recipes public for now
                         .anyRequest().authenticated()                   // everything else needs a valid JWT
