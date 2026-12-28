@@ -2,6 +2,9 @@ import { Navigate, useLocation } from "react-router-dom";
 import type { Location } from "react-router-dom";
 import { isAuthenticated, login, register } from "../services/userService";
 import { useAuth } from "../context/useAuth";
+
+// Google OAuth is disabled on the backend for now, so hide its button
+const SHOW_OAUTH = false;
 import { useState } from "react";
 
 export default function AuthPage() {
@@ -245,6 +248,9 @@ export default function AuthPage() {
             </button>
           </form>
 
+          {/* Google sign-in is off for the first release; flip SHOW_OAUTH to bring it back */}
+          {SHOW_OAUTH && (
+          <>
           {/* Divider */}
           <div className="flex items-center gap-[15px] my-[20px]">
             <div className="flex-1 h-[1px] bg-gray-300"></div>
@@ -279,6 +285,8 @@ export default function AuthPage() {
             </svg>
             Google
           </button>
+          </>
+          )}
         </div>
       </div>
 
