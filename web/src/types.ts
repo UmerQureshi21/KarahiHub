@@ -130,3 +130,19 @@ export type RatingResponse = {
   recipeId: number;
   score: number;
 };
+
+// --- Recipe assistant ("Ask the Kitchen") ---
+
+// A recipe the assistant used to answer, shown as a link under its reply
+export type ChatSource = {
+  recipeId: number;
+  title: string;
+};
+
+// One message in the conversation. Only assistant messages carry sources.
+export type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  sources?: ChatSource[];
+};
