@@ -19,10 +19,15 @@ public enum ImageType {
     // head = the first bytes of the file, read = how many of them are real
     static Optional<ImageType> detect(byte[] head, int read) {
         if (read >= 3 && startsWith(head, 0xFF, 0xD8, 0xFF)) return Optional.of(JPEG);
-        if (read >= 8 && startsWith(head, 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A)) return Optional.of(PNG);
+        if (read >= 8 && startsWith(head, 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A))
+            return Optional.of(PNG);
         // WebP = "RIFF" + 4 size bytes + "WEBP"
-        if (read >= 12 && startsWith(head, 'R', 'I', 'F', 'F')
-                && head[8] == 'W' && head[9] == 'E' && head[10] == 'B' && head[11] == 'P') {
+        if (read >= 12
+                && startsWith(head, 'R', 'I', 'F', 'F')
+                && head[8] == 'W'
+                && head[9] == 'E'
+                && head[10] == 'B'
+                && head[11] == 'P') {
             return Optional.of(WEBP);
         }
         return Optional.empty();
