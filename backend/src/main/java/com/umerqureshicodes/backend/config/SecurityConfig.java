@@ -2,6 +2,10 @@ package com.umerqureshicodes.backend.config;
 
 import com.umerqureshicodes.backend.jwt.JwtAuthenticationFilter;
 import com.umerqureshicodes.backend.auth.AppUserRepository;
+import com.umerqureshicodes.backend.ratelimit.RateLimitFilter;
+import com.umerqureshicodes.backend.ratelimit.RateLimiter;
+import org.springframework.beans.factory.annotation.Value;
+import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -22,10 +26,15 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final AppUserRepository appUserRepository;
 
+    private final RateLimitFilter rateLimitFilter;
+
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
-                          AppUserRepository appUserRepository) {
+                          AppUserRepository appUserRepository,
+                          @Value("${app.client-ip-header}") String clientIpHeader) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.appUserRepository = appUserRepository;
+        // Created here, not as a bean, so it only runs inside the security chain (see RateLimitFilter)
+        this.rateLimitFilter = new RateLimitFilter(new RateLimiter(Clock.systemUTC()), clientIpHeader);
     }
 
     @Bean
@@ -82,7 +91,10 @@ public class SecurityConfig {
 
                 // Insert our JWT filter BEFORE Spring's built-in username/password filter.
                 // This means JWT auth is attempted first on every request.
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+
+                // Rate limits run right after JWT auth, so per-user limits know who the user is
+                .addFilterAfter(rateLimitFilter, JwtAuthenticationFilter.class);
 
         return http.build();
     }
