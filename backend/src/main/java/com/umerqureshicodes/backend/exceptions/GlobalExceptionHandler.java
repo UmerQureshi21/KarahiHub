@@ -1,5 +1,7 @@
 package com.umerqureshicodes.backend.exceptions;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -15,6 +17,8 @@ import java.util.NoSuchElementException;
 // instead of a generic 500 stack trace.
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // 400 — Bad Request
     // Thrown when request body fails validation (e.g. missing required fields, bad JSON)
@@ -78,6 +82,8 @@ public class GlobalExceptionHandler {
     // Returns a generic message so internal details don't leak to the client.
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
+        // The client only sees "Something went wrong", so the real cause MUST go to the logs
+        log.error("Unhandled exception", e);
         return ResponseEntity.status(500).body(new ErrorResponse(500, "Something went wrong"));
     }
 }
