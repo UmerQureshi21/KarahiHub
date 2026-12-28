@@ -3,15 +3,23 @@ package com.umerqureshicodes.backend.config;
 import com.umerqureshicodes.backend.auth.AppUser;
 import com.umerqureshicodes.backend.auth.AppUserRepository;
 import com.umerqureshicodes.backend.recipe.*;
+
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+// Demo users + recipes for local development ONLY.
+// @Profile("dev") keeps it out of prod: the seed accounts share a password that's public in this
+// repo.
+// @Order(2) runs it after CategorySeeder, which creates the category rows used below.
 @Component
+@Profile("dev")
+@Order(2)
 public class DataSeeder implements CommandLineRunner {
 
     private final RecipeRepository recipeRepository;
@@ -30,14 +38,7 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
-        // Seed all category rows — one per enum value
-        // These are fixed reference data, so we save them before any recipes
-        List<Category> allCategories = new ArrayList<>();
-        for (RecipeCategory rc : RecipeCategory.values()) {
-            allCategories.add(new Category(rc, new ArrayList<>()));
-        }
-        categoryRepository.saveAll(allCategories);
-
+        // Category rows are created by CategorySeeder (runs first, in every profile).
         // Look up saved Category entities by enum value
         Category mainCourse = categoryRepository.findById(RecipeCategory.MAIN_COURSE).orElseThrow();
         Category breakfast = categoryRepository.findById(RecipeCategory.BREAKFAST).orElseThrow();
