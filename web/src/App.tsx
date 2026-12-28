@@ -9,6 +9,7 @@ import AuthPage from "./pages/AuthPage";
 import SearchPage from "./pages/SearchPage";
 import FavRecipesPage from "./pages/FavRecipesPage";
 import RecipePage from "./pages/RecipePage";
+import AssistantPage from "./pages/AssistantPage";
 import ErrorPage from "./pages/ErrorPage";
 
 const router = createBrowserRouter([
@@ -56,6 +57,10 @@ const router = createBrowserRouter([
       {
         path: "recipes/:id",
         element: <RecipePage />,
+      },
+      {
+        path: "assistant",
+        element: <AssistantPage />,
       },
     ],
   },

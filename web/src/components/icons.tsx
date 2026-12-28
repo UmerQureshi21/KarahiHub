@@ -118,6 +118,20 @@ export const IconFolder = ({ className }: IconProps) => (
   </svg>
 );
 
+// Speech bubble, for the recipe assistant chat
+export const IconChat = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+    <path
+      d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 export const IconLogout = ({ className }: IconProps) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
     <path
