@@ -7,6 +7,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.util.NoSuchElementException;
 
@@ -64,6 +65,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(GeneralException.class)
     public ResponseEntity<ErrorResponse> handleGeneralException(GeneralException e) {
         return ResponseEntity.status(400).body(new ErrorResponse(400, e.getMessage()));
+    }
+
+    // 413 — Payload Too Large
+    // Thrown by Spring before the controller runs when an upload is over the multipart size limits
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleTooLarge(MaxUploadSizeExceededException e) {
+        return ResponseEntity.status(413).body(new ErrorResponse(413, "Upload too large: max 5MB per image"));
     }
 
     // 500 — Catch-all for anything unexpected. This is the last resort.
