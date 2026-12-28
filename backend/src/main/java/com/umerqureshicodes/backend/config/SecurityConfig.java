@@ -2,8 +2,6 @@ package com.umerqureshicodes.backend.config;
 
 import com.umerqureshicodes.backend.jwt.JwtAuthenticationFilter;
 import com.umerqureshicodes.backend.auth.AppUserRepository;
-import com.umerqureshicodes.backend.auth.CustomOAuth2UserService;
-import com.umerqureshicodes.backend.auth.OAuth2AuthenticationSuccessHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -23,17 +21,11 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final AppUserRepository appUserRepository;
-    private final CustomOAuth2UserService customOAuth2UserService;
-    private final OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
-                          AppUserRepository appUserRepository,
-                          CustomOAuth2UserService customOAuth2UserService,
-                          OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler) {
+                          AppUserRepository appUserRepository) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.appUserRepository = appUserRepository;
-        this.customOAuth2UserService = customOAuth2UserService;
-        this.oAuth2AuthenticationSuccessHandler = oAuth2AuthenticationSuccessHandler;
     }
 
     @Bean
@@ -55,7 +47,6 @@ public class SecurityConfig {
                 // Route permissions
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()     // login/register/refresh — must be open
-                        .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll() // OAuth2 flow endpoints
                         //.requestMatchers("/api/recipes/**").permitAll()  // keep recipes public for now
                         .anyRequest().authenticated()                   // everything else needs a valid JWT
                 )
@@ -81,15 +72,10 @@ public class SecurityConfig {
 
                 )
 
-                // OAuth2 login — Google (and future providers)
-                .oauth2Login(oauth2 -> oauth2
-                        .userInfoEndpoint(userInfo -> userInfo
-                                .userService(customOAuth2UserService)  // calls its
-                                // loadUser() method
-                        )
-                        .successHandler(oAuth2AuthenticationSuccessHandler) // calls its
-                        // onAuthenticationSuccess()method
-                )
+                // Google OAuth2 login is disabled for the first release (no email verification yet,
+                // so linking Google to an existing password account could be abused).
+                // To re-enable: inject CustomOAuth2UserService + OAuth2AuthenticationSuccessHandler,
+                // add .oauth2Login(...) here, and restore the google client properties.
 
                 // Wire up our DaoAuthenticationProvider (handles login password checking)
                 .authenticationProvider(authenticationProvider())
