@@ -16,6 +16,9 @@ import java.util.*;
 @Service
 public class RecipeService {
 
+    // Caps storage cost per recipe (each file is also capped at 5MB in application.properties)
+    static final int MAX_IMAGES_PER_RECIPE = 5;
+
     private final RecipeRepository recipeRepository;
     private final AppUserRepository appUserRepository;
     private final CategoryRepository categoryRepository;
@@ -56,8 +59,15 @@ public class RecipeService {
                 .toList();
         recipe.setIngredients(ingredients);
 
+        // Check every image BEFORE uploading any, so a rejected request leaves nothing behind in S3
+        List<MultipartFile> files = images != null ? images : Collections.emptyList();
+        if (files.size() > MAX_IMAGES_PER_RECIPE) {
+            throw new GeneralException("A recipe can have at most " + MAX_IMAGES_PER_RECIPE + " images");
+        }
+        files.forEach(s3Service::requireImage);
+
         // Upload each image to S3, then create RecipeImage entities with the returned keys
-        List<RecipeImage> recipeImages = (images != null ? images : Collections.<MultipartFile>emptyList())
+        List<RecipeImage> recipeImages = files
                 .stream()
                 .map(file -> {
                     String s3Key = s3Service.uploadFile(file);
